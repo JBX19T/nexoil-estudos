@@ -1,0 +1,83 @@
+// Cena 3D do estudo de jazidas: a jazida em bloco (desenhada a partir dos números), a rocha de perto, o ensaio do testemunho e a sonda no poço.
+import * as T from '../vendor/three/three.js';
+import { semWebGL } from '../perfuracao/cena.js'; import * as S from './sim.js'; import { pinta } from './mapa.js'; export { semWebGL };
+const { NX, NY } = S, LX = 16, LZ = 11, yDe = (z) => (2480 - z) / 25;                    // 1 unidade = 200 m na horizontal e 25 m na vertical: o relevo está exagerado 8 vezes
+export async function criarCena(tela, rotulos, nomes, aoTocar) {
+  const movel = matchMedia('(max-width: 800px), (pointer: coarse)').matches, cena = new T.Scene(); cena.background = new T.Color('#e6e6e6');
+  const r = new T.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' }); let pr = Math.min(devicePixelRatio, 1.5); r.setPixelRatio(pr); r.toneMapping = T.NeutralToneMapping;
+  const pm = new T.PMREMGenerator(r); cena.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture; cena.environmentIntensity = .5; pm.dispose();
+  const cam = new T.PerspectiveCamera(34, 1, .05, 160), ctl = new T.OrbitControls(cam, tela); ctl.enableDamping = true; ctl.enablePan = false; ctl.maxPolarAngle = 1.6;
+  const sol = new T.DirectionalLight('#fff', 2.1); sol.position.set(-6, 11, 9); cena.add(sol, new T.HemisphereLight('#fff', '#999', .6));
+  if (!movel) { r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); cena.add(sol.target); Object.assign(sol.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 34 }); sol.shadow.bias = -.0005; sol.shadow.normalBias = .02; }
+  const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .85, ...o }), leve = (c, o = {}) => new T.MeshLambertMaterial({ color: c, ...o }), sombra = (g) => g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  const carga = new T.GLTFLoader(), [gr, tes, per] = await Promise.all(['graos', 'testemunho', 'perfilagem'].map(async (n) => (await carga.loadAsync(new URL('../modelos/' + n + '.glb', import.meta.url).href)).scene)), G = { jazida: new T.Group(), rocha: new T.Group(), testemunho: tes, poco: per }; for (const g of Object.values(G)) { g.visible = false; cena.add(g); }
+  const O = new T.Object3D(), v3 = new T.Vector3(), p = (n) => cena.getObjectByName(n);
+
+  /* ---------- a jazida: quatro blocos deformados pelos números ---------- */
+  const bloco = (nome, m) => { const g = new T.BoxGeometry(LX, 1, LZ, NX, 1, NY), o = new T.Mesh(g, m); o.name = nome; o.userData.b = Float32Array.from(g.attributes.position.array); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; G.jazida.add(o); return o; };
+  const cv = document.createElement('canvas'); cv.width = NX * 8; cv.height = NY * 8; const cg = cv.getContext('2d'), tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; const mOleo = mat('#fff', { map: tex, roughness: .6 }), capa = bloco('CapaJ', mat('#8b8b8b')), oleo = bloco('OleoJ', mOleo), agua = bloco('AguaJ', mat('#d2d2d2')), base = bloco('RochaJ', mat('#6f6f6f'));
+  const uso = (a, x, z) => { const i = Math.min(NX - 1, Math.max(0, (x / LX + .5) * NX - .5)), j = Math.min(NY - 1, Math.max(0, (z / LZ + .5) * NY - .5)), i0 = Math.min(NX - 2, i | 0), j0 = Math.min(NY - 2, j | 0), u = i - i0, v = j - j0; return (a[S.em(i0, j0)] * (1 - u) + a[S.em(i0 + 1, j0)] * u) * (1 - v) + (a[S.em(i0, j0 + 1)] * (1 - u) + a[S.em(i0 + 1, j0 + 1)] * u) * v; };
+  function molda(o, cima, baixo, corte) { const g = o.geometry, P = g.attributes.position, U = g.attributes.uv, b = o.userData.b; for (let k = 0; k < P.count; k++) { const x = b[3 * k], z = -LZ / 2 + (b[3 * k + 2] + LZ / 2) * corte; P.setXYZ(k, x, b[3 * k + 1] > 0 ? cima(x, z) : baixo(x, z), z); U.setXY(k, x / LX + .5, 1 - (z / LZ + .5)); } P.needsUpdate = U.needsUpdate = true; g.computeVertexNormals(); }
+  const furos = new T.Group(); G.jazida.add(furos); let jz = {}, pocosJ = '', rotJ = [];
+  function jazida(d) {                                                                    // d: { s, top, owc, h, corte, camada, est }
+    const ch = [d.s.g.sem, d.s.g.tipo, d.owc, d.h, d.corte, d.versao ?? 0].join(); jz.d = d;
+    if (ch !== jz.ch) {
+      jz.ch = ch; const c = d.corte ? .52 : 1, t = (x, z) => uso(d.top, x, z), col = (z) => Math.min(d.h, Math.max(0, d.owc - z)); jz.zc = -LZ / 2 + LZ * c;
+      molda(oleo, (x, z) => { const a = t(x, z), k = col(a); return yDe(a) + (k > .15 ? .012 : -.03); }, (x, z) => { const a = t(x, z), k = col(a); return yDe(a + k) + (k > .15 ? 0 : -.05); }, c); molda(agua, (x, z) => { const a = t(x, z); return yDe(a + Math.max(0, col(a) - .02)); }, (x, z) => yDe(t(x, z) + d.h), c); molda(base, (x, z) => yDe(t(x, z) + d.h), () => yDe(2572), c);
+      capa.visible = !!d.corte; if (d.corte) molda(capa, () => yDe(2412), (x, z) => yDe(t(x, z)) + .014, c); pocosJ = ''; r.shadowMap.needsUpdate = true; if (vista === 'jazida') montaRotulos();
+    }
+    const im = pinta({ s: d.s, camada: d.camada, top: d.top, owc: d.owc, h: d.h }); cg.imageSmoothingEnabled = true; if (d.corte) { cg.fillStyle = '#0d0d0d'; cg.fillRect(0, 0, cv.width, cv.height); } else cg.drawImage(im, 0, 0, cv.width, cv.height); tex.needsUpdate = true;
+    const w = d.s.pocos.map((x) => x.nome + x.n + x.fechado).join() + ch; if (w !== pocosJ) { pocosJ = w; furos.clear(); rotJ = []; const mp = leve('#0a0a0a'), mi = leve('#fafafa'); for (const q of d.corte ? [] : d.s.pocos) { const x = ((q.n % NX + .5) / NX - .5) * LX, z = ((((q.n / NX) | 0) + .5) / NY - .5) * LZ, yb = yDe(d.top[q.n] + d.h * .8), yt = yDe(2412), cil = (raio, a, b, m) => { const o = new T.Mesh(new T.CylinderGeometry(raio, raio, b - a, 12), m); o.position.set(x, (a + b) / 2, z); o.castShadow = true; furos.add(o); }; cil(.07, yb, yt, q.tipo === 'P' ? mp : mi); cil(.2, yt, yt + .12, q.tipo === 'P' ? mp : mi); rotJ.push([q.nome, new T.Vector3(x, yt + .42, z)]); } r.shadowMap.needsUpdate = true; if (vista === 'jazida') montaRotulos(); }
+  }
+
+  /* ---------- a rocha de perto: as faces são cortes exatos, os grãos que saem são os modelos do Blender ---------- */
+  const L = 4, PX = movel ? 150 : 210; let sem = 11; const acaso = () => (sem = sem * 48271 % 2147483647) / 2147483647, GR = []; { const a = 1.02, h = a * Math.sqrt(2 / 3), w = a * Math.sqrt(3) / 2; for (let k = -4; k <= 4; k++) for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const c = [(i + (j & 1) / 2 + (k & 1) / 2) * a, k * h, (j + (k & 1) / 3) * w].map((x) => x + (acaso() - .5) * .3), q = .5 + acaso() * .11; if (c.every((x) => Math.abs(x) < L / 2 + .75)) GR.push({ c, q, t: 208 + acaso() * 42, f: Math.floor(acaso() * 4), rot: [acaso() * 6, acaso() * 6, acaso() * 6] }); } }
+  const perto = (x, y, z, l) => { let m = 9, qual = null; for (const g of l) { const a = x - g.c[0], b = y - g.c[1], c = z - g.c[2], d = Math.sqrt(a * a + b * b + c * c) / g.q; if (d < m) { m = d; qual = g; } } return [m, qual]; };
+  const faces = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]].map(([e, s]) => { const c = document.createElement('canvas'); c.width = c.height = PX; const im = c.getContext('2d').createImageData(PX, PX), m = new Float32Array(PX * PX), t = new Uint8Array(PX * PX), l = GR.filter((g) => Math.abs(g.c[e] - s * L / 2) < 1.3); for (let v = 0; v < PX; v++) for (let u = 0; u < PX; u++) { const a = ((u + .5) / PX - .5) * L, b = (.5 - (v + .5) / PX) * L, P = e === 0 ? [s * L / 2, b, -s * a] : e === 1 ? [a, s * L / 2, -s * b] : [s * a, b, s * L / 2], [d, g] = perto(...P, l); m[v * PX + u] = d; t[v * PX + u] = g.t; } const x = new T.CanvasTexture(c); x.colorSpace = T.SRGBColorSpace; return { c, im, m, t, x }; });
+  const amostra = new Float32Array(6 * PX * PX); faces.forEach((f, i) => amostra.set(f.m, i * PX * PX)); amostra.sort(); const qt = (f) => amostra[Math.min(amostra.length - 1, Math.max(0, Math.round(f * amostra.length)))];      // que tamanho de grão deixa, nas seis faces, exatamente esta parte de poros
+  const cubo = new T.Mesh(new T.BoxGeometry(L, L, L), faces.map((f) => mat('#fff', { map: f.x, roughness: .75 }))); cubo.name = 'Rocha'; cubo.receiveShadow = true; G.rocha.add(cubo); const saem = GR.filter((g) => { const d = g.c.map((x) => L / 2 - Math.abs(x)), n = d.filter((x) => x < g.q * 1.1).length; return n === 1 && Math.min(...d) > g.q * .55; });
+  const inst = [0, 1, 2, 3].map((f) => { const l = saem.filter((g) => g.f === f), o = new T.InstancedMesh(gr.getObjectByName('Grao' + (f + 1)).geometry, mat('#efefef', { roughness: .55 }), l.length); o.userData.l = l; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; G.rocha.add(o); return o; }); let rk = '';
+  function rocha(fi, sw) {
+    const c = fi.toFixed(3) + sw.toFixed(3); if (c === rk) return; rk = c; const a = qt(1 - fi), b = qt(1 - fi * (1 - sw)); for (const f of faces) { const D = f.im.data; for (let k = 0; k < f.m.length; k++) { const d = f.m[k], v = d < a ? f.t[k] - (d > a - .05 ? 26 : 0) : d < b ? 150 : 12; D[4 * k] = D[4 * k + 1] = D[4 * k + 2] = v; D[4 * k + 3] = 255; } f.c.getContext('2d').putImageData(f.im, 0, 0); f.x.needsUpdate = true; }
+    for (const o of inst) { o.userData.l.forEach((g, i) => { O.position.set(...g.c); O.rotation.set(...g.rot); O.scale.setScalar(g.q * a * .97); O.updateMatrix(); o.setMatrixAt(i, O.matrix); }); o.instanceMatrix.needsUpdate = true; } r.shadowMap.needsUpdate = true;
+  }
+
+  /* ---------- testemunho e sonda ---------- */
+  const [p1, p2, liq, son] = ['PIV_P1', 'PIV_P2', 'PIV_Liquido', 'PIV_Sonda'].map(p), gota = new T.Mesh(new T.SphereGeometry(.035, 10, 8), leve('#0a0a0a')); tes.add(gota); const E = { q: 0, p1: 0, nivel: .1, cai: 0, z: 4.5, zv: 4.5 }; for (const g of [tes, per]) sombra(g); p('Cabo').traverse((o) => { o.castShadow = false; });
+  const ensaio = (q, f) => { E.q = q; E.p1 = f; }, sonda = (y) => { E.z = y; };                                   // q em cm³/min; f: fração do manómetro
+  rocha(.22, .25);
+
+  /* ---------- vistas ---------- */
+  let vista = 'jazida', alvo = null, dest = null, W = 0, H = 0, nQ = 0, tQ = 0, mA = 0, prA = 0, fixo = false;
+  const V = { jazida: { o: [-9, 9.1, 21], a: [0, -.55, -.6], w: 1.5 }, rocha: { o: [-5.6, 4.0, 9.9], a: [0, -.35, 0], w: 1 }, testemunho: { o: [-1.6, 4.4, 9.6], a: [0, 1.15, 0], w: 1.65 }, poco: { o: [1.9, 3.6, 11.6], a: [0, 2.2, -.3], w: .72 } };
+  function irPara(n, ja) { if (!V[n]) return; if (n !== vista || !G[n].visible) ja = true; vista = n; for (const k in G) G[k].visible = k === n; const v = V[n], f = Math.max(1, v.w / cam.aspect), a = new T.Vector3(...v.a), o = new T.Vector3(...v.o).sub(a).multiplyScalar(f).add(a); ctl.minDistance = 2; ctl.maxDistance = 60; if (ja || matchMedia('(prefers-reduced-motion: reduce)').matches) { cam.position.copy(o); ctl.target.copy(a); alvo = null; } else alvo = { a, o, t: 0, o0: cam.position.clone(), a0: ctl.target.clone() }; montaRotulos(); r.shadowMap.needsUpdate = true; }
+  let rot = []; const novo = (txt, a, cls = 'centro') => { const e = document.createElement('span'); e.className = 'rotulo ' + cls; e.textContent = txt; rotulos.append(e); const o = { e, pos: a.isVector3 ? a : new T.Vector3(...a) }; rot.push(o); return o; };
+  function montaRotulos() {
+    rotulos.replaceChildren(); rot = []; const d = jz.d; if (vista === 'jazida' && d) { if (d.corte) { const z = jz.zc + .05; if (!dest) { novo('Cobertura', [-5.6, yDe(2436), z]); novo('Rocha por baixo', [5.2, yDe(2563), z]); const x = -LX / 2 + .8; if (uso(d.top, 0, z) < d.owc - 3) novo('Óleo', [-.6, yDe(uso(d.top, -.6, z) + Math.min(d.h, d.owc - uso(d.top, -.6, z)) / 2), z]); novo('Água', [x, yDe(uso(d.top, x, z) + d.h / 2), z], ''); } } else for (const [t, a] of rotJ) novo(t, a, 'centro forte'); }
+    if (vista === 'testemunho' && !dest) { novo('Entra', [-2.0, 2.52, 0]); novo('Sai', [2.0, 2.52, 0]); novo('Rocha', [0, 1.5, .4]); }
+    if (vista === 'poco' && !dest) { for (const [t, y] of [['Argila', 5.4], ['Areia com óleo', 3.9], ['Argila', 2.875], ['Areia com água', 1.95], ['Argila', .6]]) novo(t, [.62, y, .02], ''); }
+    if (vista === 'rocha' && !dest) novo('Cerca de 1 mm', [0, -2.35, 2]); if (dest) destacar(dest.nome, dest.txt);
+  }
+  const preto = mat('#050505', { roughness: .45, metalness: .2 });
+  function destacar(nome, txt, foco) {
+    if (dest) { for (const [o, m] of dest.l) o.material = m; dest.r?.e.remove(); rot = rot.filter((x) => x !== dest.r); dest = null; } if (!nome) return; const g = p(nome); if (!g) return; if (foco) { rotulos.replaceChildren(); rot = []; }
+    const l = []; if (nome !== 'OleoJ') g.traverse((o) => { if (o.isMesh) { l.push([o, o.material]); o.material = preto; } }); const b = new T.Box3().setFromObject(g), c = b.getCenter(new T.Vector3()), ja = nome.endsWith('J'); if (nome === 'Cabo') { b.max.y = Math.min(b.max.y, son.position.y + 1.9); b.getCenter(c); }
+    if (ja) c.set(nome === 'AguaJ' ? -7 : 0, yDe(nome === 'CapaJ' ? 2424 : nome === 'RochaJ' ? 2560 : nome === 'AguaJ' ? uso(jz.d.top, -7, jz.zc) + jz.d.h / 2 : 2458), jz.zc + .1); else c.y = b.max.y + .12; dest = { nome, txt, l, r: novo(txt, c, 'centro forte') };
+    if (foco && !ja) { const a = b.getCenter(new T.Vector3()), d = Math.max(4.2, b.getSize(v3).length() * 2.4) * Math.max(1, .9 / cam.aspect); alvo = { a, o: a.clone().addScaledVector(new T.Vector3(-.1, .28, 1).normalize(), d), t: 0, o0: cam.position.clone(), a0: ctl.target.clone() }; }
+  }
+  const raio = new T.Raycaster(); let ini; tela.addEventListener('pointerdown', (e) => { ini = [e.clientX, e.clientY]; alvo = null; });
+  tela.addEventListener('pointerup', (e) => { if (!ini || Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) > 6) return; const q = tela.getBoundingClientRect(); raio.setFromCamera(new T.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), cam); let o = raio.intersectObject(G[vista], true).find((x) => x.object.visible)?.object; while (o && !nomes.has(o.name)) o = o.parent; if (o) aoTocar(o.name); });
+  function tamanho() { const w = tela.clientWidth, h = tela.clientHeight; if (!w || !h || (w === W && h === H)) return; W = w; H = h; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (!alvo) irPara(vista, true); } new ResizeObserver(tamanho).observe(tela);
+  function quadro(dt) {
+    if (!W) tamanho(); if (!W) return;
+    if (document.visibilityState === 'visible' && dt < .5) { nQ++; tQ += dt; if (nQ === 45) { const m = tQ / nQ; nQ = tQ = 0; const poeR = (x) => { pr = x; r.setPixelRatio(pr); r.setSize(W, H, false); }; if (mA && m > mA * .88) { poeR(prA); mA = 0; fixo = true; } else if (!fixo && m > .036 && pr > .8) { mA = m; prA = pr; poeR(Math.max(.8, pr * .75)); } else mA = 0; } }
+    dt = Math.min(dt, .1); if (vista === 'testemunho') { const g = (f) => (225 - 270 * Math.min(1.04, f) - 90) * Math.PI / 180; p1.rotation.z += (g(E.p1) - p1.rotation.z) * Math.min(1, dt * 6); p2.rotation.z = g(0); E.nivel += dt * Math.min(.5, E.q / 250); if (E.nivel > 1) E.nivel = .06; liq.scale.y = Math.max(.02, E.nivel); E.cai += dt * Math.min(5, .5 + E.q / 14); const u = E.cai % 1; gota.visible = E.q > .001; gota.position.set(2.72, 1.32 - u * Math.max(0, 1.14 - E.nivel * 1), 0); }
+    if (vista === 'poco') { const a = E.zv; E.zv += (E.z - E.zv) * Math.min(1, dt * 7); if (Math.abs(a - E.zv) > .002) r.shadowMap.needsUpdate = true; son.position.y = E.zv; }
+    if (alvo) { alvo.t = Math.min(1, alvo.t + dt / 1.1); const e = 1 - (1 - alvo.t) ** 3; cam.position.lerpVectors(alvo.o0, alvo.o, e); ctl.target.lerpVectors(alvo.a0, alvo.a, e); if (alvo.t === 1) alvo = null; }
+    ctl.update(); r.render(cena, cam);
+    for (const o of rot) { v3.copy(o.pos).project(cam); const ok = v3.z < 1 && Math.abs(v3.x) < 1 && Math.abs(v3.y) < 1; o.e.style.opacity = ok ? 1 : 0; if (ok) o.e.style.transform = `translate(${((v3.x + 1) / 2 * W).toFixed(1)}px, ${((1 - v3.y) / 2 * H).toFixed(1)}px)`; }
+  }
+  r.shadowMap.needsUpdate = true; tamanho();
+  const contaRocha = () => { let b = 0, w = 0, n = 0; for (const f of faces) { const D = f.im.data; for (let k = 0; k < D.length; k += 4) { n++; if (D[k] === 12) b++; else if (D[k] === 150) w++; } } return { poros: (b + w) / n, agua: w / (b + w) }; };
+  return { quadro, irPara, destacar, contaRocha, jazida, rocha, ensaio, sonda, info: () => ({ ...r.info.render, pr }), medir(n = 40) { const g = r.getContext(), b = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { r.render(cena, cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); } return (performance.now() - t) / n; }, get vista() { return vista; } };
+}

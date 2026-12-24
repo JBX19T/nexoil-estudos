@@ -1,0 +1,41 @@
+// Textos do módulo Estudo de jazidas: peças, lições e contas.
+export const PECAS = {                                                               // nome no modelo → [nome, inglês, para que serve, vista onde se vê melhor]
+  CapaJ: ['Rocha de cobertura', 'cap rock, seal', 'Argila ou sal, tão fechados que o óleo não passa. Sem esta tampa, o óleo teria subido e fugido há milhões de anos.', 'jazida'],
+  OleoJ: ['Zona de óleo', 'oil zone, pay', 'A parte alta do reservatório. O óleo é mais leve do que a água e junta-se no topo da dobra.', 'jazida'],
+  AguaJ: ['Zona de água', 'water leg, aquifer', 'A mesma rocha, mas cheia de água salgada. Quando se tira óleo, ela pode subir e empurrá-lo.', 'jazida'],
+  RochaJ: ['Rocha por baixo', 'underburden', 'Outra camada fechada, por baixo do reservatório.', 'jazida'],
+  Amostra: ['Testemunho', 'core plug', 'Um cilindro pequeno de rocha, tirado do fundo do poço. É a única rocha que se pode tocar.', 'testemunho'],
+  Manga: ['Manga de borracha', 'rubber sleeve', 'Aperta a rocha à volta, para o líquido passar por dentro dela e não pelos lados.', 'testemunho'],
+  Suporte: ['Porta-testemunhos', 'core holder', 'O corpo de aço que aguenta a pressão. Está em corte para veres a amostra.', 'testemunho'],
+  Bomba: ['Bomba', 'pump', 'Empurra o líquido com caudal certo, devagar.', 'testemunho'],
+  ManometroEntrada: ['Pressão à entrada', 'inlet pressure', 'A diferença para o manómetro da saída é a força que faz o líquido andar.', 'testemunho'],
+  Proveta: ['Proveta', 'graduated cylinder', 'Mede o que saiu. Com um relógio, dá o caudal.', 'testemunho'],
+  SondaGama: ['Sensor de raios gama', 'gamma ray, GR', 'Conta a radioatividade natural da rocha. A argila tem muita, a areia limpa tem pouca.', 'poco'],
+  SondaDensidade: ['Sensor de densidade', 'density pad, RHOB', 'Encosta à parede e mede o peso da rocha. Rocha com muitos poros é mais leve.', 'poco'],
+  SondaResistividade: ['Sensor de resistividade', 'resistivity, Rt', 'Vê se a corrente elétrica passa. Na água salgada passa bem, no óleo não.', 'poco'],
+  Cabo: ['Cabo de perfilagem', 'wireline', 'Segura a sonda e traz as medidas para cima. Mede-se a subir, para o cabo ir esticado.', 'poco'],
+};
+export const LICOES = [
+  { id: 'pecas', t: 'O que é uma jazida', v: 'jazida', txt: ['O óleo não está num lago. Está nos buracos minúsculos de uma rocha, preso debaixo de outra que não o deixa sair. Toca numa peça, no desenho ou na lista.'], extra: 'pecas', reter: 'São precisas três coisas: uma rocha com poros, uma forma que junte o óleo no alto e uma tampa por cima.' },
+  { id: 'porosidade', t: 'Porosidade: o espaço que há', v: 'rocha', txt: ['Isto é areia vista muito de perto. A porosidade é a parte da rocha que não é grão. Com o tempo, o peso aperta os grãos e o cimento tapa os buracos.'], extra: 'porosidade', reter: 'A porosidade diz quanto cabe na rocha. Um bom arenito tem entre 15 e 30 %.' },
+  { id: 'saturacao', t: 'Saturação: quem ocupa o espaço', v: 'rocha', txt: ['Nos poros há sempre água, mesmo na zona de óleo. Ela agarra-se aos grãos, a cinzento. O óleo, a preto, fica no meio.'], extra: 'saturacao', reter: 'A saturação de água é a parte dos poros com água. O resto é óleo. A água que nunca sai chama-se irredutível.' },
+  { id: 'permeabilidade', t: 'Permeabilidade: se deixa passar', v: 'testemunho', txt: ['No laboratório, empurra-se um líquido por dentro de um bocado de rocha e mede-se quanto sai. É a experiência de Darcy.'], extra: 'permeabilidade', reter: 'Porosidade é quanto cabe. Permeabilidade é quão fácil passa. A argila tem poros e quase não deixa passar nada.' },
+  { id: 'sonda', t: 'Medir a rocha sem a ver', v: 'poco', txt: ['Depois de furar, desce-se uma sonda por um cabo. Ela mede a parede do poço enquanto sobe. Move-a e vê o que muda em cada camada.'], extra: 'sonda', reter: 'Raios gama separam areia de argila. A densidade dá a porosidade. A resistividade separa água de óleo.' },
+  { id: 'interpretar', t: 'Ler o perfil', v: 'perfil', txt: ['Nem todos os metros contam. Escolhem-se limites, e só fica o que passa em todos. Este poço tem três areias. Move os limites e vê o que sobra.'], extra: 'interpretar', reter: 'Resistividade alta não chega para dizer que é óleo. Uma rocha quase sem poros também a tem alta.' },
+  { id: 'mapa', t: 'O mapa do reservatório', v: 'mapa', txt: ['Cada linha une pontos à mesma profundidade. A sísmica dá a forma toda, mas engana-se nuns metros. Cada poço acerta o mapa à sua volta. Toca no mapa para furar.'], extra: 'mapa', reter: 'O óleo está onde o topo da camada fica acima do contacto com a água. Uns metros de erro no mapa mudam muito a área.' },
+  { id: 'volume', t: 'Quanto óleo há', v: 'jazida', txt: ['Tira-se, da rocha toda, o que não conta: os metros sem valor, os grãos e a água. O que fica encolhe ao chegar cá acima, porque o gás sai do óleo.'], extra: 'volume', reter: 'Óleo no lugar = área × espessura útil × porosidade × (1 − água) ÷ fator de volume (Bo).' },
+  { id: 'incerteza', t: 'Um número não chega', v: 'mapa', txt: ['Ninguém sabe os valores ao certo. Dá-se a cada um uma faixa, sorteiam-se milhares de combinações e vê-se o que sai.'], extra: 'incerteza', reter: 'P90 é o volume que tem 90 % de probabilidade de ser alcançado: é o valor prudente. P50 é o do meio. P10 é o otimista.' },
+  { id: 'relativas', t: 'Óleo e água no mesmo caminho', v: 'rocha', txt: ['Quando há duas coisas nos poros, estorvam-se. Quanto mais água, mais fácil ela passa e mais difícil passa o óleo. Muda a água nos poros.'], extra: 'relativas', reter: 'O óleo pára de andar antes de acabar. O que fica preso nos poros é o óleo residual.' },
+  { id: 'empurrar', t: 'Empurrar o óleo', v: 'jazida', txt: ['O óleo não sai sozinho por muito tempo: ao tirá-lo, a pressão cai. Escolhe quem o empurra e deixa passar 15 anos.'], extra: 'empurrar', reter: 'Injetar água segura a pressão e leva o óleo para os poços. A água acaba por lá chegar. Com óleo grosso, passa-lhe à frente e deixa muito mais para trás.' },
+];
+export const CONTAS = [
+  { id: 'porosidade', t: 'Porosidade pela densidade', o: 'A parte da rocha que é buraco, tirada do perfil de densidade.', fonte: 'Doveton, Serviço Geológico do Kansas: grão de quartzo com 2,65 g/cm³' },
+  { id: 'argila', t: 'Volume de argila', o: 'Quanta argila tem a camada, pelos raios gama.', fonte: 'Índice de raios gama com resposta linear. É a mais pessimista; as de Larionov dão menos argila (Universidade de Mossul, Well Log Analysis)' },
+  { id: 'archie', t: 'Água nos poros (Archie)', o: 'A saturação de água, a partir da resistividade.', fonte: 'Archie (1942), para areia limpa. Refeita a tabela de 10 zonas do Serviço Geológico do Kansas (PfEFFER)' },
+  { id: 'oleo', t: 'Óleo no lugar', o: 'Quanto óleo há no reservatório, medido à superfície.', fonte: 'Método volumétrico. Em unidades de campo a constante é 7758 barris por acre-pé (Universidade de Mossul, Reserve Estimation)' },
+  { id: 'gas', t: 'Gás no lugar', o: 'O mesmo para um reservatório de gás. O gás ocupa muito mais espaço cá em cima.', fonte: 'Método volumétrico com Bg = p₀ × T × Z ÷ (p × T₀), a 15 °C e 1 atm' },
+  { id: 'darcy', t: 'Darcy a direito', o: 'O caudal que atravessa um bocado de rocha.', fonte: 'Lei de Darcy, líquido que não se comprime. 1 mD = 9,869 × 10⁻¹⁶ m²' },
+  { id: 'radial', t: 'Darcy à volta de um poço', o: 'O caudal de óleo que chega ao poço vindo de todos os lados.', fonte: 'Darcy radial em regime permanente. Em unidades de campo a constante é 0,00708' },
+  { id: 'fracao', t: 'Água no que o poço produz', o: 'Que parte do caudal é água, quando as duas andam juntas.', fonte: 'Fluxo fracionário de Buckley e Leverett, sem gravidade nem capilaridade' },
+  { id: 'balanco', t: 'Balanço de materiais', o: 'O óleo que havia, a partir do que saiu e de quanto a pressão caiu.', fonte: 'Óleo acima do ponto de bolha, sem entrada de água. Refeito o exemplo da Universidade de Mossul: 11,33 milhões de barris' },
+];
