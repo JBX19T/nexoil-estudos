@@ -1,0 +1,22 @@
+// Esquema de tubagem e instrumentação (P&ID) do separador, com os valores ao vivo. O nível desenhado é o que o transmissor diz, como numa sala de controlo. Símbolos segundo a ISA 5.1: círculo = no campo; círculo com traço = sala de controlo; tracejado = sinal elétrico.
+import { fmt } from '../nucleo/unidades.js';
+const B = { LT: [375, 190, 'LT', '101'], LIC: [455, 190, 'LIC', '101', 1], PT: [250, 86, 'PT', '102'], PIC: [250, 27, 'PIC', '102', 1], FT: [330, 268, 'FT', '103'], FI: [392, 268, 'FI', '103', 1], LSHH: [92, 166, 'LSHH', '104'], LSLL: [92, 218, 'LSLL', '104'] };
+const valv = (id, x, y, nome) => `<g data-n="${id}" class="toca"><path class="sim" d="M${x - 15} ${y - 10}V${y + 10}L${x + 15} ${y - 10}V${y + 10}Z"/><path class="fino" d="M${x} ${y}V${y - 18}"/><path class="sim" d="M${x - 12} ${y - 18}a12 10 0 0 1 24 0Z"/><rect class="alvo" x="${x - 20}" y="${y - 32}" width="40" height="46"/><text x="${x}" y="${y + 24}">${nome}</text></g>`;
+export const MODELO = { LT: 'LT', LIC: null, PT: 'PT', PIC: null, FT: 'FT', FI: null, LSHH: 'LSHH', LSLL: 'LSLL', LV: 'ValvulaNivel', PV: 'ValvulaGas', SDV: 'SDV', PSV: 'PSV', FE: 'PlacaOrificio', V: 'Vaso' };
+export function criarEsquema(raiz, aoTocar) {
+  raiz.innerHTML = `<svg viewBox="0 0 520 362" role="img" aria-label="Esquema do separador com os instrumentos e as malhas de controlo"><defs><clipPath id="cv"><rect x="130" y="150" width="200" height="80" rx="34"/></clipPath></defs>
+  <path class="tubo" d="M6 112H165V150M300 150V56H514M250 230V318H514M205 150V134"/><path class="fino" d="M250 150V108M330 176H354M330 204H354M330 318V288M112 166H131M112 218H138"/>
+  <path class="sinal" d="M397 190H433M455 212V286M250 64V49M272 16H430V24M350 268H372"/>
+  <g data-n="V" class="toca"><rect x="130" y="150" width="200" height="80" rx="34" class="vaso"/><rect id="lq" x="130" width="200" clip-path="url(#cv)"/><rect x="130" y="150" width="200" height="80" rx="34" class="borda"/></g>
+  <g data-n="SDV" class="toca"><path class="sim" id="sdv" d="M45 102V122L75 102V122Z"/><path class="fino" d="M60 112V96"/><rect class="sim" x="52" y="84" width="16" height="12"/><rect class="alvo" x="40" y="80" width="40" height="46"/><text x="60" y="138">SDV-100</text></g>
+  ${valv('PV', 430, 56, 'PV-102')}${valv('LV', 455, 318, 'LV-101')}
+  <g data-n="PSV" class="toca"><path class="sim" id="psv" d="M196 134H214L205 120ZM205 120L220 112V128Z"/><path class="fino" d="M205 120V104M199 116l12-4M199 110l12-4"/><rect class="alvo" x="186" y="100" width="38" height="36"/><text x="222" y="142" class="ini">PSV</text></g>
+  <g data-n="FE" class="toca"><path class="fino gr" d="M327 304V332M333 304V332"/><rect class="alvo" x="316" y="302" width="28" height="32"/></g>
+  ${Object.entries(B).map(([k, [x, y, a, n, sala]]) => `<g data-n="${k}" class="toca bola"><circle cx="${x}" cy="${y}" r="21"/>${sala ? `<path class="fino" d="M${x - 21} ${y}H${x + 21}"/>` : ''}<text x="${x}" y="${y - 3}" class="tg">${a}</text><text x="${x}" y="${y + 12}" class="nb">${n}</text></g>`).join('')}
+  <g class="vs"><text id="v-pt" x="224" y="91" class="fim"></text><text id="v-lt" x="375" y="225"></text><text id="v-sp" x="462" y="230" class="ini"></text><text id="v-lv" x="478" y="308" class="ini"></text><text id="v-pv" x="452" y="46" class="ini"></text><text id="v-ft" x="330" y="350"></text><text id="v-sps" x="278" y="34" class="ini"></text></g><text x="3" y="102" class="ini leve">poços</text><text x="512" y="76" class="fim leve">gás</text><text x="512" y="334" class="fim leve">óleo</text></svg>`;
+  const q = (x) => raiz.querySelector(x), poe = (id, t) => { const e = q(id); if (e.textContent !== t) e.textContent = t; }; raiz.querySelectorAll('[data-n]').forEach((g) => g.addEventListener('click', () => aoTocar(g.dataset.n)));
+  return {
+    quadro(s, L) { const h = 80 * Math.min(1, Math.max(0, L.est === 'avaria' ? 0 : L.nivel / 100)), l = q('#lq'); l.setAttribute('y', 230 - h); l.setAttribute('height', h); poe('#v-pt', fmt('p', L.pressao)); poe('#v-lt', L.est === 'avaria' ? 'sem sinal' : fmt('pct0', L.nivel)); poe('#v-sp', s.lic.auto ? 'SP ' + fmt('pct0', s.lic.sp) : 'manual'); poe('#v-sps', s.pic.auto ? 'SP ' + fmt('p', s.pic.sp / 100 * 25e5) : 'manual'); poe('#v-lv', fmt('pct0', s.lic.out)); poe('#v-pv', fmt('pct0', s.pic.out)); poe('#v-ft', fmt('qd', L.caudal, 0)); q('#sdv').classList.toggle('fechada', !s.sdv); q('#psv').classList.toggle('fechada', s.psv); },
+    destacar(l = []) { raiz.querySelectorAll('[data-n]').forEach((g) => g.classList.toggle('forte', l.includes(g.dataset.n))); },
+  };
+}

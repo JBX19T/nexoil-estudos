@@ -1,0 +1,30 @@
+// Conversão e escrita de grandezas. Por dentro é tudo SI; aqui decide-se o que o aluno vê.
+const K = {
+  prof: { m: ['m', 1, 0], c: ['ft', 0.3048, 0] }, rho: { m: ['kg/m³', 1, 0], c: ['ppg', 119.8264, 1] }, p: { m: ['bar', 1e5, 1], c: ['psi', 6894.757, 0] },
+  q: { m: ['l/min', 1 / 60000, 0], c: ['gpm', 6.30902e-5, 0] }, peso: { m: ['t', 9806.65, 1], c: ['klbf', 4448.222, 1] }, rop: { m: ['m/h', 1, 1], c: ['ft/h', 0.3048, 0] },
+  vol: { m: ['m³', 1, 2], c: ['bbl', 0.1589873, 1] }, v: { m: ['m/min', 1 / 60, 1], c: ['ft/min', 0.3048 / 60, 0] }, diam: { m: ['mm', 0.001, 1], c: ['pol', 0.0254, 3] },
+  pv: { m: ['mPa·s', 0.001, 0], c: ['cP', 0.001, 0] }, yp: { m: ['Pa', 1, 1], c: ['lbf/100 ft²', 0.4788, 0] }, rpm: { m: ['rpm', 1, 0], c: ['rpm', 1, 0] },
+  // produção
+  qd: { m: ['m³/d', 1 / 86400, 1], c: ['bbl/d', 0.1589873 / 86400, 0] }, qg: { m: ['mil m³/d', 1000 / 86400, 1], c: ['mil scf/d', 28.3168 / 86400, 0] }, gor: { m: ['m³/m³', 1, 0], c: ['scf/bbl', 0.0283168 / 0.1589873, 0] }, ip: { m: ['m³/d/bar', 1 / 86400e5, 2], c: ['bbl/d/psi', 0.1589873 / 86400 / 6894.757, 2] },
+  curso: { m: ['m', 1, 2], c: ['pol', 0.0254, 0] }, comp: { m: ['m', 1, 0], c: ['ft', 0.3048, 0] }, spm: { m: ['ciclos/min', 1, 1], c: ['ciclos/min', 1, 1] }, freq: { m: ['Hz', 1, 0], c: ['Hz', 1, 0] }, pc: { m: ['%', 0.01, 0], c: ['%', 0.01, 0] }, pot: { m: ['kW', 1000, 0], c: ['hp', 745.7, 0] },
+  // instrumentação
+  ma: { m: ['mA', 1, 2], c: ['mA', 1, 2] }, pct: { m: ['%', 1, 1], c: ['%', 1, 1] }, pct0: { m: ['%', 1, 0], c: ['%', 1, 0] }, dp: { m: ['mbar', 100, 1], c: ['inH₂O', 249.089, 1] }, alt: { m: ['m', 1, 2], c: ['ft', 0.3048, 2] }, seg: { m: ['s', 1, 0], c: ['s', 1, 0] }, min: { m: ['min', 60, 0], c: ['min', 60, 0] }, kv: { m: ['', 1, 1], c: ['', 0.865, 1] }, dec2: { m: ['', 1, 2], c: ['', 1, 2] }, ki: { m: ['%/s por %', 1, 4], c: ['%/s por %', 1, 4] }, qh: { m: ['m³/h', 1 / 3600, 1], c: ['gpm', 6.30902e-5, 0] },
+  estr: { m: ['mm', 0.001, 1], c: ['/64 pol', 0.0254 / 64, 0] }, dia: { m: ['dias', 1, 0], c: ['dias', 1, 0] }, perm: { m: ['mD', 9.869233e-16, 0], c: ['mD', 9.869233e-16, 0] }, visc: { m: ['mPa·s', 0.001, 2], c: ['cP', 0.001, 2] }, volo: { m: ['m³', 1, 0], c: ['bbl', 0.1589873, 0] }, nivel: { m: ['', 1, 0], c: ['', 1, 0] }, dec: { m: ['', 1, 1], c: ['', 1, 1] }, taxa: { m: ['%/mês', 0.01, 1], c: ['%/mês', 0.01, 1] }, mes: { m: ['meses', 1, 0], c: ['meses', 1, 0] }, un: { m: ['', 1, 2], c: ['', 1, 2] },
+};
+export let sistema = 'm';
+export const mudar = (s) => { sistema = s === 'c' ? 'c' : 'm'; };
+export const un = (k) => K[k][sistema][0];
+export const para = (k, si) => si / K[k][sistema][1];
+export const de = (k, x) => x * K[k][sistema][1];
+export const casas = (k) => K[k][sistema][2];
+export const num = (x, d = 0) => { if (!isFinite(x)) return '—'; let [i, f] = Math.abs(x).toFixed(d).split('.'); i = i.replace(/\B(?=(\d{3})+$)/g, '\u202f'); return (x < 0 && Number(x.toFixed(d)) !== 0 ? '−' : '') + i + (f ? ',' + f : ''); };
+export const val = (k, si, d = casas(k)) => num(para(k, si), d);
+export const fmt = (k, si, d) => val(k, si, d) + (un(k) ? (un(k)[0] === '/' ? '' : '\u00a0') + un(k) : '');
+// Aceita «1.234,5», «1234,5», «1 234.5». Um só separador seguido de 3 algarismos é ambíguo: vale como decimal, exceto se o número esperado for muito maior.
+export function ler(txt, esperado) {
+  let t = String(txt).replace(/[\s\u202f\u00a0]/g, '').replace('−', '-'); if (!t) return NaN;
+  if (t.includes(',') && t.includes('.')) t = t.lastIndexOf(',') > t.lastIndexOf('.') ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+  else if (/^-?\d{1,3}([.,]\d{3})+$/.test(t) && esperado !== undefined && Math.abs(Number(t.replace(/[.,]/g, '')) - esperado) < Math.abs(Number(t.replace(',', '.')) - esperado)) t = t.replace(/[.,]/g, '');
+  else t = t.replace(',', '.');
+  return t === '' ? NaN : Number(t);
+}

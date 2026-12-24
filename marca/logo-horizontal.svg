@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 342 48" fill="none"><g transform="scale(.5)"><defs>
+<clipPath id="hka"><rect x="0" y="0" width="100" height="45"/></clipPath>
+<clipPath id="hkb"><rect x="0" y="49" width="100" height="19"/></clipPath>
+<clipPath id="hkc"><rect x="0" y="72" width="100" height="40"/></clipPath>
+</defs>
+<g clip-path="url(#hka)"><path d="M50 6 L75.98 51 A30 30 0 1 1 24.02 51 Z" fill="#000000"/></g>
+<g clip-path="url(#hkb)"><path d="M50 6 L75.98 51 A30 30 0 1 1 24.02 51 Z" fill="#808080" transform="translate(6 0)"/></g>
+<g clip-path="url(#hkc)"><path d="M50 6 L75.98 51 A30 30 0 1 1 24.02 51 Z" fill="#808080" transform="translate(-4 0)"/></g></g><g fill="#000000"><path d="M0 0H10.8L36 30.8V0H44V40H33.2L8 9.2V40H0Z" transform="translate(68 4)"/><path d="M0 0H38V8H8V16H34V24H8V32H38V40H0Z" transform="translate(122 4)"/><path d="M0 0H10L22 13.9L34 0H44L27.3 20L44 40H34L22 26.1L10 40H0L16.7 20Z" transform="translate(170 4)"/><path d="M20 0H32A20 20 0 0 1 32 40H20A20 20 0 0 1 20 0ZM20 8A12 12 0 0 0 20 32H32A12 12 0 0 0 32 8Z" transform="translate(224 4)"/><path d="M0 0H8V40H0Z" transform="translate(286 4)"/><path d="M0 0H8V32H36V40H0Z" transform="translate(304 4)"/></g></svg>

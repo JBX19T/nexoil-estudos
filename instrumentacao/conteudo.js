@@ -1,0 +1,42 @@
+// Textos do módulo Instrumentação: peças, lições e contas.
+export const PECAS = {                                                               // nome no modelo → [nome, inglês, para que serve, vista onde se vê melhor]
+  Vaso: ['Separador', 'separator', 'O vaso onde o gás se separa do líquido. O gás sobe, o líquido cai. A frente está cortada para veres lá dentro.', 'geral'],
+  Entrada: ['Entrada', 'inlet', 'Traz a mistura dos poços. Lá dentro bate numa chapa que lhe tira a velocidade.', 'geral'],
+  SDV: ['Válvula de paragem', 'shutdown valve, SDV', 'Está toda aberta ou toda fechada. Quando a segurança dispara, fecha a entrada.', 'geral'],
+  LinhaGas: ['Saída de gás', 'gas outlet', 'O gás sai por cima, depois de passar por uma malha que apanha as gotas.', 'geral'],
+  LinhaLiquido: ['Saída de líquido', 'liquid outlet', 'O líquido sai por baixo, empurrado pela pressão do vaso.', 'geral'],
+  LT: ['Transmissor de nível', 'level transmitter, LT', 'Mede a diferença de pressão entre o fundo e o topo do vaso. Dessa diferença tira o nível.', 'nivel'],
+  Visor: ['Visor de nível', 'level gauge, LG', 'Um vidro ligado ao vaso. Mostra o nível verdadeiro a quem está no local, sem eletrónica.', 'nivel'],
+  LSHH: ['Interruptor de nível muito alto', 'level switch high-high, LSHH', 'Uma boia só para a segurança. Se o líquido lá chegar, pára a entrada.', 'geral'],
+  LSLL: ['Interruptor de nível muito baixo', 'level switch low-low, LSLL', 'Outra boia, em baixo. Dispara antes de o gás fugir pela saída de líquido.', 'geral'],
+  PT: ['Transmissor de pressão', 'pressure transmitter, PT', 'Mede a pressão do gás e manda-a para a sala de controlo em miliamperes.', 'gas'],
+  Manometro: ['Manómetro', 'pressure gauge, PG', 'Mostra a pressão no local. Serve para confirmar o que o transmissor diz.', 'gas'],
+  PSV: ['Válvula de segurança', 'pressure safety valve, PSV', 'Abre sozinha, à força da pressão. É a última defesa do vaso e não precisa de sinal nenhum.', 'gas'],
+  PlacaOrificio: ['Placa de orifício', 'orifice plate, FE', 'Uma chapa com um furo, presa entre flanges. O aperto cria uma diferença de pressão que cresce com o caudal.', 'caudal'],
+  FT: ['Transmissor de caudal', 'flow transmitter, FT', 'Lê a pressão antes e depois da placa e calcula o caudal.', 'caudal'],
+  ValvulaNivel: ['Válvula de nível', 'level valve, LV', 'Regula o líquido que sai. Está em corte: vê-se a mola, a membrana, a haste e o obturador.', 'valvula'],
+  ValvulaGas: ['Válvula de pressão', 'pressure valve, PV', 'Regula o gás que sai e, com isso, a pressão do vaso.', 'gas'],
+};
+export const LICOES = [
+  { id: 'pecas', t: 'Os sentidos e as mãos do separador', v: 'geral', txt: ['Uma instalação trabalha dia e noite. Os transmissores são os olhos, as válvulas são as mãos e o controlador decide. Toca numa peça, no desenho ou na lista.'], extra: 'pecas', reter: 'Cada medida importante tem duas formas de ser vista: o transmissor, que a sala lê, e um mostrador no local, para confirmar.' },
+  { id: 'etiqueta', t: 'Ler uma etiqueta', v: 'esquema', txt: ['Cada instrumento tem um nome curto, igual em quase todo o mundo. A primeira letra diz o que se mede. As seguintes dizem o que o aparelho faz. Monta uma etiqueta.'], extra: 'etiqueta', reter: 'LT mede o nível e transmite. LIC indica e controla. LV é a válvula. Os três têm o mesmo número: são a mesma malha.' },
+  { id: 'malha', t: 'A malha de controlo', v: 'esquema', txt: ['Medir, comparar, corrigir. Esta volta não pára nunca, e chama-se malha fechada.'], passos: ['O transmissor LT-101 mede o nível e manda um sinal.', 'O controlador LIC-101 compara-o com o valor desejado (set point).', 'Se o nível está alto, manda abrir mais a válvula.', 'A válvula LV-101 abre e sai mais líquido.', 'O nível desce, e o transmissor já está a medir outra vez.'], extra: 'malha', reter: 'Em automático, o controlador mexe na válvula. Em manual, mexes tu, e o nível é responsabilidade tua.' },
+  { id: 'sinal', t: 'O sinal de 4 a 20 mA', v: 'gas', txt: ['O transmissor manda a medida como uma corrente elétrica. O mínimo da escala são 4 mA e o máximo são 20 mA. Muda a pressão e a escala.'], extra: 'sinal', reter: 'O zero são 4 mA e não 0 mA. Assim, se o fio partir, a corrente cai para 0 e percebe-se logo que é avaria.' },
+  { id: 'nivel', t: 'Medir o nível pelo peso', v: 'nivel', txt: ['Quanto mais alto o líquido, mais pesa no fundo. O transmissor mede essa pressão e desconta a do gás, que entra pelo outro lado. O aparelho foi calibrado para uma densidade.'], extra: 'nivel', reter: 'Se a densidade mudar, o nível lido fica errado e o aparelho não está avariado. Precisa de calibração nova.' },
+  { id: 'caudal', t: 'Medir o caudal com um furo', v: 'caudal', txt: ['O líquido acelera para passar no furo da placa e a pressão cai. Quanto maior o caudal, maior a queda. Mas não é a direito: o dobro do caudal dá quatro vezes a queda.'], extra: 'caudal', reter: 'Para ter o caudal é preciso tirar a raiz quadrada. Faz-se no transmissor ou no controlador, nunca nos dois.' },
+  { id: 'valvula', t: 'A válvula de controlo', v: 'valvula', txt: ['O ar empurra a membrana, a haste sobe e o obturador sai da sede. A mola faz força contrária. Se faltar o ar, a mola ganha e a válvula fecha.'], extra: 'valvula', reter: 'Escolhe-se a posição de falha pela segurança. Aqui a de nível fecha, para o gás não fugir pelo líquido. A de gás abre, para a pressão não subir.' },
+  { id: 'pid', t: 'O controlador PID', v: 'geral', txt: ['O controlador olha para o erro: a diferença entre o que quer e o que tem. P reage ao tamanho do erro. I vai somando enquanto o erro durar. D reage à pressa com que muda. Aos 30 s, a entrada sobe 20 %.'], extra: 'pid', reter: 'Só com P, o nível assenta fora do valor desejado. O I tira esse desvio. No nível, quase sempre chega P e I.' },
+  { id: 'afinar', t: 'Afinar a malha de nível', v: 'geral', txt: ['Afinar é escolher o ganho e o tempo integral. Na afinação lambda escolhes só a rapidez, e a conta dá os dois.'], extra: 'afinar', reter: 'No nível há uma armadilha: baixar o ganho sem subir o tempo integral faz oscilar mais, e não menos.' },
+  { id: 'alarmes', t: 'Alarmes e proteção', v: 'gas', txt: ['A segurança tem camadas. Se uma falha, há outra atrás. Sobe a pressão e vê quem reage.'], extra: 'alarmes', reter: 'O alarme pede a uma pessoa que aja. O disparo age sozinho, com sensores só dele. A válvula de segurança nem de eletricidade precisa.' },
+];
+export const CONTAS = [
+  { id: 'sinal', t: 'De miliamperes para medida', o: 'O que quer dizer a corrente que leste no multímetro.', fonte: 'Escala linear de 4 a 20 mA. Refeito o exemplo de 34,7 % = 9,552 mA de control.com, Lessons in Industrial Instrumentation' },
+  { id: 'inverso', t: 'De medida para miliamperes', o: 'Que corrente deve sair do transmissor. É a conta que se faz ao calibrar.', fonte: 'A mesma escala linear, ao contrário' },
+  { id: 'erro', t: 'Erro de calibração', o: 'Quanto se desvia o transmissor, em percentagem da gama.', fonte: 'Erro em percentagem da gama (span) de 16 mA' },
+  { id: 'nivel', t: 'Nível por pressão diferencial', o: 'A altura de líquido que faz uma dada diferença de pressão.', fonte: 'Hidrostática, com a perna seca: Δp = ρ · g · h. Comparado com Inst Tools, Closed tank level measurement' },
+  { id: 'placa', t: 'Caudal na placa de orifício', o: 'O caudal que corresponde à diferença de pressão na placa.', fonte: 'ISO 5167, para líquidos (ε = 1). C = 0,61 é um valor típico; a norma calcula-o com a equação de Reader-Harris/Gallagher' },
+  { id: 'raiz', t: 'Raiz quadrada do sinal', o: 'O caudal em percentagem, quando o sinal ainda é o da diferença de pressão.', fonte: 'Caudal proporcional a √Δp. Refeito o exemplo de 12 mA = 71 % de Control Engineering, Square root scaling' },
+  { id: 'kv', t: 'Tamanho da válvula', o: 'O coeficiente que a válvula precisa de ter para passar o caudal.', fonte: 'Kv para líquidos, Engineering ToolBox (exemplo de 3 m³/h e 3 bar refeito). Sem vaporização na válvula' },
+  { id: 'prop', t: 'Saída de um controlador P', o: 'Para onde vai a válvula, só com a parte proporcional.', fonte: 'Forma padrão ISA do controlador, com ação direta' },
+  { id: 'lambda', t: 'Afinação lambda', o: 'Ganho e tempo integral para uma malha de nível.', fonte: 'Beall, Loop tuning basics: integrating processes, ISA InTech (2016). O exemplo do artigo foi refeito e bate certo' },
+];
