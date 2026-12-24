@@ -2,7 +2,7 @@ import * as N from './nucleo/unidades.js'; import { ver, por } from './nucleo/gu
 const $ = (s) => document.querySelector(s), main = $('#conteudo'); let mod = null;
 N.mudar(ver('unid', 'm'));
 const MODULOS = [['perfuracao', 'Perfuração', 'A sonda, a lama, a pressão e o que fazer quando o gás entra.'], ['producao', 'Produção', 'Do fundo do poço ao separador, e como elevar o petróleo.'], ['instrumentacao', 'Instrumentação', 'Medir pressão, caudal e nível, e regular com controladores.'], ['geologia', 'Geologia do petróleo', 'Rocha geradora, reservatório, selo e armadilha.'], ['jazidas', 'Estudo de jazidas', 'Perfis de poço, volumes no lugar e escoamento na rocha.'], ['pratica', 'Aulas práticas', 'Exercícios de bancada e de campo, com folha de registo.']];
-const ATIVOS = { perfuracao: 8, producao: 9, instrumentacao: 10, jazidas: 11, geologia: 12 }; let qual = null, pedido = 0;
+const ATIVOS = { perfuracao: 8, producao: 9, instrumentacao: 10, jazidas: 11, geologia: 12, pratica: 11 }; let qual = null, pedido = 0;
 function marcas() { document.querySelectorAll('[data-un]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.un === N.sistema)); const a = document.body.classList.contains('aula'); $('#aula').setAttribute('aria-pressed', a); $('#aula').textContent = a ? 'Sair do modo aula' : matchMedia('(max-width:860px)').matches ? 'Aula' : 'Modo aula'; }
 function inicio() {
   document.title = 'NEXOIL ESTUDOS'; const estado = (id) => { const k = id === 'perfuracao' ? '' : id + '.', f = ver(k + 'licoes', []).length, e = Object.keys(ver(k + 'certos', {})).length; return f || e ? `Continuar: ${f} de ${ATIVOS[id]} lições vistas, ${e} ${e === 1 ? 'tipo de exercício certo' : 'tipos de exercício certos'}` : 'Começar'; };

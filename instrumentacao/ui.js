@@ -10,7 +10,7 @@ export function montar(raiz) {
   const painel = $(raiz, '.painel'), palco = $(raiz, '.palco'); let aba = 'entender', cena = null, vivo = true, aoQuadro = null, vistaPedida = 'geral', s = S.novo(), L = S.leitura(s), vel = 0, missao = null, inicio = { q0: S.VASO.q, h: .6, car: 'lin' }, tVig = 0; const est = { conta: 'sinal' };
   const toca = (n) => { if (aba === 'entender' && $(painel, '#peca')) mostraPeca(n); }, esq = criarEsquema($(raiz, '#esq'), (n) => { if (MODELO[n]) toca(MODELO[n]); });
   const vista = (v) => { vistaPedida = v; const e = v === 'esquema' || palco.classList.contains('sem3d'); palco.classList.toggle('com-esquema', e); cena?.destacar(null); if (!e) cena?.irPara(v); $$(raiz, '[data-v]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); };
-  raiz.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) vista(b.dataset.v); });
+  raiz.addEventListener('click', (e) => { const b = vivo && e.target.closest('[data-v]'); if (b) vista(b.dataset.v); });
   (async () => {
     const semRede = (t) => { $(raiz, '#carga').remove(); palco.classList.add('sem3d'); $(raiz, '#esq').insertAdjacentHTML('beforeend', `<p class="fraco" role="status">${t}</p>`); vista('esquema'); };
     try { const m = await import('./cena.js'); if (m.semWebGL()) return semRede('Este aparelho não mostra 3D. Fica o esquema, e o resto funciona na mesma.'); cena = await m.criarCena($(raiz, '#cena'), $(raiz, '.rotulos'), new Set(Object.keys(PECAS)), toca); if (!vivo) return; $(raiz, '#carga').remove(); if (vistaPedida !== 'esquema') cena.irPara(vistaPedida, true); globalThis.__cena = cena; }

@@ -13,7 +13,7 @@ export function montar(raiz) {
   const painel = $(raiz, '.painel'), palco = $(raiz, '.palco'), tela = $(raiz, '#cena'); let aba = 'entender', cena = null, fecho = 'aberto', vivo = true, aoQuadro = null, vistaPedida = 'torre';
   let s = S.novo({ h: 1650, bombas: true, perfura: true }), L = S.leitura(s), vel = 60, correr = true, missao = null, conta = null, inicioCen = { h: 1500, rho: 1150 };
   const vista = (v) => { vistaPedida = v; cena?.irPara(v); $$(raiz, '[data-v]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); };
-  raiz.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) vista(b.dataset.v); });
+  raiz.addEventListener('click', (e) => { const b = vivo && e.target.closest('[data-v]'); if (b) vista(b.dataset.v); });
   (async () => {
     const semRede = (t) => { $(raiz, '#carga').textContent = t; palco.classList.add('sem3d'); };
     try { const m = await import('./cena.js'); if (m.semWebGL()) return semRede('Este aparelho não mostra 3D. As lições, os mostradores e o gráfico funcionam na mesma.'); cena = await m.criarCena(tela, $(raiz, '.rotulos'), (n) => PECAS[n] && mostraPeca(n)); if (!vivo) return; $(raiz, '#carga').remove(); cena.irPara(vistaPedida, true); globalThis.__cena = cena; }

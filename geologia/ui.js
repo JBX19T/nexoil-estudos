@@ -16,7 +16,7 @@ export function montar(raiz) {
   const corte = criarCorte($(raiz, '#corte'), (x, z, t) => noCorte?.(x, z, t)), hist = criarHistoria($(raiz, '#hist'), (t) => { if (aba !== 'missao') { k = Math.round(100 - t); vel = 0; } sujo = true; aoQuadro?.(); });
   const toca = (n) => { if (aba === 'entender' && $(painel, '#peca')) mostraPeca(n); }, plano = () => PLANAS.includes(vp);
   const vista = (v) => { if (palco.classList.contains('sem3d') && !PLANAS.includes(v)) v = 'armadilha'; vp = v; palco.classList.toggle('com-esquema', plano()); $(raiz, '#corte').hidden = v === 'historia'; $(raiz, '#hist').hidden = v !== 'historia'; cena?.destacar(null); if (!plano()) cena?.irPara(v); $$(raiz, '[data-v]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); sujo = true; };
-  raiz.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) vista(b.dataset.v); });
+  raiz.addEventListener('click', (e) => { const b = vivo && e.target.closest('[data-v]'); if (b) vista(b.dataset.v); });
   const poeBloco = (n) => { bl = n; if (cena && cena.qualBloco !== n) cena.bloco(n); };
   (async () => {
     const semRede = (t) => { $(raiz, '#carga').remove(); palco.classList.add('sem3d'); $(raiz, '.esquema').insertAdjacentHTML('beforeend', `<p class="fraco" role="status">${t}</p>`); $$(raiz, '[data-v]').forEach((b) => { b.hidden = !PLANAS.includes(b.dataset.v); }); vista(plano() ? vp : 'armadilha'); };

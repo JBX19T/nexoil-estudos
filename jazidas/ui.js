@@ -11,7 +11,7 @@ export function montar(raiz) {
   const mapa = criarMapa($(raiz, '#mapa'), (n) => noMapa?.(n)), log = criarPerfil($(raiz, '#log'), (...a) => noLog?.(...a));
   const toca = (n) => { if (aba === 'entender' && $(painel, '#peca')) mostraPeca(n); }, plano = () => vp === 'mapa' || vp === 'perfil';
   const vista = (v) => { if (palco.classList.contains('sem3d') && v !== 'perfil') v = 'mapa'; vp = v; palco.classList.toggle('com-esquema', plano()); $(raiz, '#mapa').hidden = v !== 'mapa'; $(raiz, '#log').hidden = v !== 'perfil'; cena?.destacar(null); if (!plano()) cena?.irPara(v); $$(raiz, '[data-v]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); sujo = true; };
-  raiz.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) vista(b.dataset.v); });
+  raiz.addEventListener('click', (e) => { const b = vivo && e.target.closest('[data-v]'); if (b) vista(b.dataset.v); });
   (async () => {
     const semRede = (t) => { $(raiz, '#carga').remove(); palco.classList.add('sem3d'); $(raiz, '.esquema').insertAdjacentHTML('beforeend', `<p class="fraco" role="status">${t}</p>`); $$(raiz, '[data-v]').forEach((b) => { b.hidden = !['mapa', 'perfil'].includes(b.dataset.v); }); vista(vp === 'perfil' ? vp : 'mapa'); };
     try { const m = await import('./cena.js'); if (m.semWebGL()) return semRede('Este aparelho não mostra 3D. Ficam o mapa e o perfil, e o resto funciona na mesma.'); cena = await m.criarCena($(raiz, '#cena'), $(raiz, '.rotulos'), new Set(Object.keys(PECAS)), toca); if (!vivo) return; $(raiz, '#carga').remove(); pinta3d(); if (!plano()) cena.irPara(vp, true); sujo = true; globalThis.__cena = cena; }
