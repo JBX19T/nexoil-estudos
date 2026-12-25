@@ -1,4 +1,4 @@
-import { topo } from '../nucleo/interface.js';
+import { centra, topo } from '../nucleo/interface.js';
 import * as C from './calc.js'; import * as S from './sim.js'; import * as N from '../nucleo/unidades.js'; import { ver, por } from '../nucleo/guardar.js';
 import { PECAS, LICOES, CONTAS } from './conteudo.js'; import { TIPOS, gerar, certo, PERGUNTAS } from './exercicios.js'; import { MISSOES, acabou, pontuar, verKmw } from './missoes.js'; import { criarJanela, tabelaJanela } from './janela.js';
 const { U, G } = C, { fmt, val, un, num } = N, $ = (r, s) => r.querySelector(s), $$ = (r, s) => [...r.querySelectorAll(s)];
@@ -84,7 +84,7 @@ export function montar(raiz) {
   }
   function bancada(m) {
     let jan, est = '', abrandou = false, recado = null; const recusa = (t) => { recado = { t, ate: performance.now() + 4500 }; }; vista('poco');
-    painel.innerHTML = `${m ? `<h2>${m.nome}</h2><p>${m.objetivo}</p>` : ''}<p class="aviso" id="al" role="status"></p>
+    painel.innerHTML = `${m ? `<h2>${m.nome}</h2><p>${m.objetivo}</p>` : '<h2 class="so-leitor">Simulador</h2>'}<p class="aviso" id="al" role="status"></p>
     <div class="cartoes">${MOSTRA.map(([k, t]) => `<button class="mostra" data-m="${k}" title="Tapar ou destapar"><span>${t}</span><b id="m-${k}"></b></button>`).join('')}</div>${m ? '' : '<div class="linha"><button id="tapar">Tapar os valores</button><span class="fraco">Toca num mostrador para o tapar ou destapar.</span></div>'}
     <div class="grandes"><button id="bombas"></button><button id="perf"></button><button id="bop"></button></div><div id="fecho"></div>
     ${COMANDOS.map(([k, t, u, a, b, p]) => cursor('c-' + k, t, u, a, b, p, s[k])).join('')}
@@ -149,7 +149,7 @@ export function montar(raiz) {
     painel.innerHTML = `<div class="duas"><nav class="lista" aria-label="Contas">${CONTAS.map((x) => `<button data-c="${x.id}" aria-current="${x.id === qual}">${x.t}</button>`).join('')}</nav><article><h2>${c.t}</h2><p>${c.o}</p><div class="campos">${d.e.map((e) => `<label for="v-${e}">${NOME[e][0]}<span class="junto"><input id="v-${e}" inputmode="decimal" autocomplete="off" value="${val(NOME[e][1], VC[e]).replace(/\u202f/g, '')}"><i>${un(NOME[e][1])}</i></span></label>`).join('')}</div><div class="linha"><button id="usar">Usar os valores do simulador</button></div><div class="conta" aria-live="polite"><p id="c1"></p><p id="c2"></p><p class="grande" id="c3"></p><p class="fraco" id="c4"></p></div><p class="fonte">Fonte: ${c.fonte}</p></article></div>`;
     const faz = () => { const r = d.f(); $(painel, '#c1').textContent = r[0]; $(painel, '#c2').textContent = r[1]; $(painel, '#c3').textContent = '= ' + r[2]; $(painel, '#c4').textContent = r[3] ?? ''; };
     d.e.forEach((e) => { const i = $(painel, '#v-' + e); i.oninput = () => { const x = N.ler(i.value), v = N.de(NOME[e][1], x), mau = !(x >= 0) || (['h', 'rho', 'dh', 'sap'].includes(e) && x === 0) || (e === 'dp' && v >= VC.dh) || (e === 'dh' && v <= VC.dp && d.e.includes('dp')); i.setAttribute('aria-invalid', mau); if (!mau) { VC[e] = v; faz(); } }; });
-    $$(painel, '[data-c]').forEach((b) => b.onclick = () => { qual = b.dataset.c; contas(); $(painel, 'h2').scrollIntoView({ block: 'nearest' }); });
+    $$(painel, '[data-c]').forEach((b) => b.onclick = () => { qual = b.dataset.c; contas(); $(painel, 'h2').scrollIntoView({ block: 'nearest' }); }); centra(painel);
     $(painel, '#usar').onclick = () => { const l = S.leitura({ ...s, bombas: true, bop: false, matar: null }); Object.assign(VC, { h: s.h, rho: s.rho, q: s.q, wob: s.wob, rpm: s.rpm, pa: l.perda, poros: S.porosEm(s.h), base: S.camadaEm(s.h).rop, dh: S.POCO.dh, dp: S.POCO.dp, pv: S.POCO.pv, yp: S.POCO.yp, sap: S.POCO.sapata, max: S.fraturaEm(1500), scr: C.pressaoBomba(S.POCO.pRef, S.POCO.qLento, S.POCO.qRef, s.rho, S.POCO.rhoRef), ...(s.sidpp > 0 ? { sidpp: s.sidpp } : {}) }); contas(); }; faz();
   }
   /* ---------- 4. praticar ---------- */

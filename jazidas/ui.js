@@ -108,7 +108,7 @@ export function montar(raiz) {
   }
   function bancada(m) {
     let nReg = -1, nP = '', tg = 0; const tap = !!m, tapados = new Set(); vista(m ? 'mapa' : vp); if (sel) escolhe(sel);
-    painel.innerHTML = `${m ? `<h2>${m.nome}</h2><p>${m.objetivo}</p>` : ''}<p class="aviso" id="al" role="status"></p>
+    painel.innerHTML = `${m ? `<h2>${m.nome}</h2><p>${m.objetivo}</p>` : '<h2 class="so-leitor">Simulador</h2>'}<p class="aviso" id="al" role="status"></p>
     <div class="linha"><span>Velocidade do tempo</span><div class="seg" role="group" aria-label="Velocidade do tempo">${VELS.map(([v, t]) => `<button data-vel="${v}">${t}</button>`).join('')}</div></div>
     ${m ? `<div id="plano"><h3>1. Furar</h3><p class="fraco">O mapa mostra só o que se sabe. Tens ${MAXP - 1} poços para gastar, e cada um acerta o mapa.</p></div>` : ''}
     <div><p class="nomec">Ao tocar no mapa</p>${segmentos('Ao tocar no mapa', [['P', 'Furar produtor'], ['I', 'Furar injetor'], ['V', 'Ver ou fechar']], 'fe')}</div><div id="pc"></div>

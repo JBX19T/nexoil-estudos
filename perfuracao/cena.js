@@ -108,7 +108,7 @@ export async function criarCena(tela, rotulos, aoTocar) {
     else if (vista === 'broca') { const d = yb + 1.5 - ctl.target.y; ctl.target.y += d; cam.position.y += d; }
     ctl.update(); r.render(cena, cam);
     if (rBroca) { rBroca.e.textContent = op.txtProf; rBroca.pos.set(-R - .5, yb + .8, .1); }
-    for (const o of rot2) { if (o.c && op.oculto) { const v = o.c.topo > s.h ? 'Por conhecer' : o.c.nome; if (o.e.textContent !== v) o.e.textContent = v; } const q = o.pos.clone().project(cam), v = q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1; o.e.style.opacity = v ? 1 : 0; if (v) o.e.style.transform = `translate(${((q.x + 1) / 2 * W).toFixed(1)}px, ${((1 - q.y) / 2 * H).toFixed(1)}px)`; }
+    for (const o of rot2) { if (o.c && op.oculto) { const v = o.c.topo > s.h ? 'Por conhecer' : o.c.nome; if (o.e.textContent !== v) o.e.textContent = v; } const q = o.pos.clone().project(cam), v = q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1; o.e.style.opacity = v ? 1 : 0; if (v) o.e.style.transform = `translate(${((q.x + 1) / 2 * W).toFixed(1)}px, ${Math.max(15, Math.min(H - 15, (1 - q.y) / 2 * H)).toFixed(1)}px)`; }
   }
   irPara('torre', true); tamanho();
   return { quadro, irPara, destacar: poeDestaque, info: () => ({ ...r.info.render, pr }), medir(n = 40) { const g = r.getContext(), b = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { r.render(cena, cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); } return (performance.now() - t) / n; }, get vista() { return vista; }, pecas: torre };

@@ -75,7 +75,7 @@ export async function criarCena(tela, rotulos, nomes, aoTocar) {
     if (vista === 'poco') { const a = E.zv; E.zv += (E.z - E.zv) * Math.min(1, dt * 7); if (Math.abs(a - E.zv) > .002) r.shadowMap.needsUpdate = true; son.position.y = E.zv; }
     if (alvo) { alvo.t = Math.min(1, alvo.t + dt / 1.1); const e = 1 - (1 - alvo.t) ** 3; cam.position.lerpVectors(alvo.o0, alvo.o, e); ctl.target.lerpVectors(alvo.a0, alvo.a, e); if (alvo.t === 1) alvo = null; }
     ctl.update(); r.render(cena, cam);
-    for (const o of rot) { v3.copy(o.pos).project(cam); const ok = v3.z < 1 && Math.abs(v3.x) < 1 && Math.abs(v3.y) < 1; o.e.style.opacity = ok ? 1 : 0; if (ok) o.e.style.transform = `translate(${((v3.x + 1) / 2 * W).toFixed(1)}px, ${((1 - v3.y) / 2 * H).toFixed(1)}px)`; }
+    for (const o of rot) { v3.copy(o.pos).project(cam); const ok = v3.z < 1 && Math.abs(v3.x) < 1 && Math.abs(v3.y) < 1; o.e.style.opacity = ok ? 1 : 0; if (ok) o.e.style.transform = `translate(${((v3.x + 1) / 2 * W).toFixed(1)}px, ${Math.max(15, Math.min(H - 15, (1 - v3.y) / 2 * H)).toFixed(1)}px)`; }
   }
   r.shadowMap.needsUpdate = true; tamanho();
   const contaRocha = () => { let b = 0, w = 0, n = 0; for (const f of faces) { const D = f.im.data; for (let k = 0; k < D.length; k += 4) { n++; if (D[k] === 12) b++; else if (D[k] === 150) w++; } } return { poros: (b + w) / n, agua: w / (b + w) }; };

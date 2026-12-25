@@ -61,7 +61,7 @@ export async function criarCena(tela, rotulos, nomes, aoTocar) {
     saidaG.count = s.psv ? 40 : 0; if (s.psv) { saidaG.userData.f.forEach(([x, b, c], i) => { const u = (x + performance.now() / 700) % 1; v3.set(-.77 + (b - .5) * .5 * u, 4.7 + u * 1.3, (c - .5) * .5 * u); poe(saidaG, i, v3, .7 + u * 2); }); saidaG.instanceMatrix.needsUpdate = true; }
     if (alvo) { alvo.t = Math.min(1, alvo.t + dt / 1.1); const e = 1 - (1 - alvo.t) ** 3; cam.position.lerpVectors(alvo.o0, alvo.o, e); ctl.target.lerpVectors(alvo.a0, alvo.a, e); if (alvo.t === 1) alvo = null; }
     ctl.update(); r.render(cena, cam);
-    for (const o of rot) { v3.copy(o.pos).project(cam); const ok = v3.z < 1 && Math.abs(v3.x) < 1 && Math.abs(v3.y) < 1; o.e.style.opacity = ok ? 1 : 0; if (ok) o.e.style.transform = `translate(${((v3.x + 1) / 2 * W).toFixed(1)}px, ${((1 - v3.y) / 2 * H).toFixed(1)}px)`; }
+    for (const o of rot) { v3.copy(o.pos).project(cam); const ok = v3.z < 1 && Math.abs(v3.x) < 1 && Math.abs(v3.y) < 1; o.e.style.opacity = ok ? 1 : 0; if (ok) o.e.style.transform = `translate(${((v3.x + 1) / 2 * W).toFixed(1)}px, ${Math.max(15, Math.min(H - 15, (1 - v3.y) / 2 * H)).toFixed(1)}px)`; }
   }
   const lP = linha(cPlaca.map(([x, y]) => [x, y, .02])), lV = linha(cValv.map(([x, y]) => [x, y, .03])); r.shadowMap.needsUpdate = true; tamanho();
   return { quadro, irPara, destacar, info: () => ({ ...r.info.render, pr }), medir(n = 40) { const g = r.getContext(), b = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { r.render(cena, cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); } return (performance.now() - t) / n; }, get vista() { return vista; } };

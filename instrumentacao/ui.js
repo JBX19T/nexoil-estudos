@@ -98,7 +98,7 @@ export function montar(raiz) {
   let malha = 'lic';
   function bancada(m) {
     let nReg = -1, tg = 0, tapados = new Set(), modoAnt = ''; parado = 0; vista(m ? 'esquema' : vistaPedida);
-    painel.innerHTML = `${m ? `<h2>${m.nome}</h2><p>${m.objetivo}</p>` : ''}<p class="aviso" id="al" role="status"></p><div class="acoes" id="rea" hidden><button class="forte" id="rearma">Rearmar a segurança</button></div>
+    painel.innerHTML = `${m ? `<h2>${m.nome}</h2><p>${m.objetivo}</p>` : '<h2 class="so-leitor">Simulador</h2>'}<p class="aviso" id="al" role="status"></p><div class="acoes" id="rea" hidden><button class="forte" id="rearma">Rearmar a segurança</button></div>
     <div class="linha"><span>Velocidade do tempo</span><div class="seg" role="group" aria-label="Velocidade do tempo">${VELS.map(([v, t]) => `<button data-vel="${v}">${t}</button>`).join('')}</div></div>
     <div class="cartoes" id="ct"></div>${m ? '' : '<div class="linha"><button id="tapar">Tapar os valores</button><span class="fraco">Toca num mostrador para o tapar ou destapar.</span></div>'}
     ${segmentos('Malha', [['lic', 'Malha de nível'], ['pic', 'Malha de pressão']], 'mal')}<div id="fp" class="placa"></div>${tela('g1', 'Medida, valor desejado e saída ao longo do tempo')}

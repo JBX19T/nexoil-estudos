@@ -103,7 +103,7 @@ export function montar(raiz) {
   const oque = (x, z) => { const q = S.furo(s(), x), t = z == null ? null : S.rocha(s(), x, z), F = q.sal ? 'Aqui o poço bate no sal.' : !q.h ? 'Aqui já não há areia.' : `Topo da areia a ${fmt('prof', q.topo)}, com ${fmt('temp', q.T)}.${tapado ? '' : q.gas || q.oleo ? ` Tem ${q.gas ? fmt('comp', q.gas) + ' de gás' : ''}${q.gas && q.oleo ? ' e ' : ''}${q.oleo ? fmt('comp', q.oleo) + ' de óleo' : ''}.` : ' Só tem água.'}`; return `${t && !(tapado && ['oleo', 'gas', 'areia'].includes(t)) ? NOMER[t] + '. ' : ''}${F}`; };
   function bancada() {
     let ant = 0, nEv = ''; const tapados = new Set(); vista(plano() ? vp : 'armadilha'); poeBloco(BLOCO[p.tipo]);
-    painel.innerHTML = `<p class="aviso" id="al" role="status"></p>${relogio()}<p class="fraco" id="on">Toca no corte para saber o que há em cada sítio.</p>
+    painel.innerHTML = `<h2 class="so-leitor">Simulador</h2><p class="aviso" id="al" role="status"></p>${relogio()}<p class="fraco" id="on">Toca no corte para saber o que há em cada sítio.</p>
     <div class="cartoes" id="ct">${MOSTRA.map(([a, t]) => `<button class="mostra" data-m="${a}" aria-pressed="false" title="Tapar ou destapar"><span>${t}</span><b id="m-${a}"></b></button>`).join('')}</div><div class="linha"><button id="tapar">Tapar os valores</button><button id="tq" aria-pressed="${calor}">Ver temperaturas</button></div>
     <h3>Armadilha</h3>${segmentos('Tipo de armadilha', TIPOA, 'ta')}<div id="so"></div>${cursor('b-idade', 'Idade da armadilha', 'idade', 5, 90, 5, p.idade)}
     <h3>Selo</h3>${cursor('b-raio', 'Raio dos poros', 'mic', 2e-8, 1e-6, 1e-8, p.raio)}${cursor('b-hs', 'Espessura', 'comp', 10, 150, 5, p.hs)}

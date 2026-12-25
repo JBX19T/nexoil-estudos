@@ -104,7 +104,7 @@ export function montar(raiz) {
   }
   function bancada(m) {
     let feito = '', nReg = -1, tg = 0, al = null, tA = 0; vista(m?.id === 'bate' ? 'maquina' : 'superficie'); const vels = [[0, 'Parar'], [1, '1 dia/s'], [5, '5'], [30, '30']];
-    painel.innerHTML = `${m ? `<h2>${m.nome}</h2><p>${m.objetivo}</p>` : ''}<p class="aviso" id="al" role="status"></p>
+    painel.innerHTML = `${m ? `<h2>${m.nome}</h2><p>${m.objetivo}</p>` : '<h2 class="so-leitor">Simulador</h2>'}<p class="aviso" id="al" role="status"></p>
     <div class="linha"><span>Velocidade do tempo</span><div class="seg" role="group" aria-label="Velocidade do tempo, em dias por segundo">${vels.map(([v, t]) => `<button data-vel="${v}">${t}</button>`).join('')}</div></div>
     <div class="cartoes" id="ct"></div>${m ? '' : '<div class="linha"><button id="tapar">Tapar os valores</button><span class="fraco">Toca num mostrador para o tapar ou destapar.</span></div>'}
     <div id="cmd" class="grupo"></div>${m?.fixo ? '' : `<h3>Intervir no poço</h3><p class="fraco">Cada mudança pára o poço ${S.POCO.obra} dias.</p><div id="obra" class="grupo"></div>`}

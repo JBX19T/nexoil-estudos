@@ -7,6 +7,9 @@ export const cursor = (id, nome, k, min, max, passo, v) => `<label class="cursor
 export const liga = (r, id, k, f) => { const i = $(r, '#' + id), m = () => { $(r, `#${id}-v`).textContent = N.fmt(k, +i.value); i.setAttribute('aria-valuetext', N.fmt(k, +i.value)); }; i.oninput = () => { m(); f(+i.value); }; m(); };
 export const segmentos = (nome, ops, attr) => `<div class="seg cheio" role="group" aria-label="${nome}">${ops.map(([v, t]) => `<button data-${attr}="${v}">${t}</button>`).join('')}</div>`;
 
+/* Na lista que corre para o lado, o item escolhido fica sempre à vista. */
+export const centra = (r) => { const l = $(r, '.lista'), b = l && $(l, '[aria-current=true]'); if (b && l.scrollWidth > l.clientWidth) l.scrollLeft += b.getBoundingClientRect().left - l.getBoundingClientRect().left - (l.clientWidth - b.offsetWidth) / 2; };
+
 /* Ver a conta: o aluno muda os valores e vê a fórmula com os números lá dentro. */
 export const digitos = (d) => typeof d === 'function' ? d() : d;                                     // casas decimais: número fixo ou conforme o sistema de unidades
 export function fazContas(painel, o) {
@@ -14,7 +17,7 @@ export function fazContas(painel, o) {
   painel.innerHTML = `<div class="duas"><nav class="lista" aria-label="Contas">${CONTAS.map((x) => `<button data-c="${x.id}" aria-current="${x.id === c.id}">${x.t}</button>`).join('')}</nav><article><h2>${c.t}</h2><p>${c.o}</p><div class="campos">${d.e.map((e) => `<label for="v-${e}">${NOME[e][0]}<span class="junto"><input id="v-${e}" inputmode="decimal" autocomplete="off" value="${N.val(NOME[e][1], VC[e], digitos(NOME[e][2])).replace(/\u202f/g, '')}"><i>${N.un(NOME[e][1]) || '—'}</i></span></label>`).join('')}</div>${c.semSim ? '' : '<div class="linha"><button id="usar">Usar os valores do simulador</button><span id="us" role="status"></span></div>'}<div class="conta" aria-live="polite"><p id="c1"></p><p id="c2"></p><p class="grande" id="c3"></p><p class="fraco" id="c4"></p></div><p class="fonte">Fonte: ${c.fonte}</p></article></div>`;
   const faz = () => { const r = d.f(); $(painel, '#c1').textContent = r[0]; $(painel, '#c2').textContent = r[1]; $(painel, '#c3').textContent = '= ' + r[2]; $(painel, '#c4').textContent = r[3] ?? ''; };
   d.e.forEach((e) => { const i = $(painel, '#v-' + e); i.oninput = () => { const x = N.ler(i.value), v = N.de(NOME[e][1], x), mau = !isFinite(x) || !(NOME[e][3] ?? ((y) => y > 0))(v) || (d.vale && !d.vale({ ...VC, [e]: v })); i.setAttribute('aria-invalid', mau); if (!mau) { VC[e] = v; faz(); } }; });
-  $$(painel, '[data-c]').forEach((b) => b.onclick = () => { est.conta = b.dataset.c; fazContas(painel, o); $(painel, 'h2').scrollIntoView({ block: 'nearest' }); }); const us = $(painel, '#usar'); if (us) us.onclick = () => { const t = o.usar(); fazContas(painel, o); if (typeof t === 'string') $(painel, '#us').textContent = t; }; faz();
+  $$(painel, '[data-c]').forEach((b) => b.onclick = () => { est.conta = b.dataset.c; fazContas(painel, o); $(painel, 'h2').scrollIntoView({ block: 'nearest' }); }); const us = $(painel, '#usar'); if (us) us.onclick = () => { const t = o.usar(); fazContas(painel, o); if (typeof t === 'string') $(painel, '#us').textContent = t; }; centra(painel); faz();
 }
 /* Praticar: exercícios gerados e perguntas rápidas. */
 export function fazPraticar(painel, o) {
@@ -28,6 +31,6 @@ export function fazPraticar(painel, o) {
     $(painel, '#ef').onsubmit = (e) => { e.preventDefault(); const x = N.ler($(painel, '#er').value, N.para(ex.k, ex.v)), r = $(painel, '#rs'); r.hidden = false; if (!isFinite(x)) return aviso(r, 'atencao', 'Escreve um número.'); if (certo(ex, x)) { aviso(r, 'ok', 'Certo.'); if (!feito) { feito = true; ganha(); } } else { const z = x / N.para(ex.k, ex.v); aviso(r, 'atencao', z > 5 || z < .2 ? 'Está muito longe. Confirma as unidades e a constante.' : z > 1 ? 'Um pouco acima. Revê a conta.' : 'Um pouco abaixo. Revê a conta.'); } };
     $(painel, '#dica').onclick = () => { $(painel, '#exp').innerHTML = `<p class="reter"><strong>Dica.</strong> ${ex.dica}</p>`; }; $(painel, '#res').onclick = () => { feito = true; $(painel, '#exp').innerHTML = `<div class="conta">${ex.passos.map((p, i) => `<p class="${i === ex.passos.length - 1 ? 'grande' : ''}">${p}</p>`).join('')}</div>`; }; $(painel, '#mais').onclick = () => { est.ex = null; de(); $(painel, '#er').focus({ preventScroll: true }); };
   }
-  $$(painel, '[data-t]').forEach((b) => b.onclick = () => { est.tipo = b.dataset.t; est.ex = null; de(); });
+  $$(painel, '[data-t]').forEach((b) => b.onclick = () => { est.tipo = b.dataset.t; est.ex = null; de(); }); centra(painel);
 }
 export const topo = (painel) => { painel.scrollTop = 0; if (document.documentElement.scrollHeight > innerHeight + 1) scrollTo(0, 0); };   // no telemóvel quem rola é a página
